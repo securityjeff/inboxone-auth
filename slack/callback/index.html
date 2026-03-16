@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>InboxOne — Connecting Slack...</title>
+<style>
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    height: 100vh; margin: 0; background: #f5f5f5; color: #333;
+  }
+  .card {
+    text-align: center; padding: 48px; background: white;
+    border-radius: 16px; box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+    max-width: 400px;
+  }
+  h2 { color: #4A154B; margin-bottom: 8px; }
+  p { color: #666; line-height: 1.5; }
+  .spinner { margin: 16px auto; width: 32px; height: 32px;
+    border: 3px solid #eee; border-top-color: #4A154B;
+    border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { color: #c00; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="spinner" id="spinner"></div>
+  <h2>Connecting to Slack...</h2>
+  <p id="message">Redirecting to InboxOne...</p>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) {
+    // Redirect to the local loopback server
+    window.location.href = 'http://localhost:9876/slack/callback?code=' + encodeURIComponent(code);
+    // Fallback message if redirect doesn't work after 3 seconds
+    setTimeout(function() {
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('message').innerHTML =
+        'If InboxOne didn\'t open, make sure the app is running and try again.' +
+        '<br><br><small>Code: <code>' + code.substring(0,8) + '...</code></small>';
+    }, 3000);
+  } else {
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('message').className = 'error';
+    document.getElementById('message').textContent =
+      'No authorization code received. Please try connecting again from InboxOne.';
+    document.querySelector('h2').textContent = 'Connection Failed';
+  }
+</script>
+</body>
+</html>
